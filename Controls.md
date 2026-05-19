@@ -1,45 +1,42 @@
 # Controls
 
-This page reflects the actual control model in the codebase. Defaults may be remapped in Settings → Input in-game. The game supports multiple players (4 slots) and per-player bindings.
+Accurate control information pulled from the codebase. You can remap keys in Settings → Input. The game supports up to 4 player slots, each with their own input bindings.
 
-## Default device types
+Supported input devices
 - Keyboard
 - Gamepad (Xbox/XInput and other controllers)
-- Wiimote (Wii Remote) — native support with two modes: SIDEWAYS and NUNCHUK.
-- Multiple devices may be assigned to player slots independently.
+- Wiimote (Wii Remote) — two mapping modes supported
+- Multiple input devices can be assigned to different player slots
 
-## Typical keyboard defaults (per player can be remapped)
+Keyboard hints (defaults depend on your preferences saved in-game)
 - Movement: Arrow keys or WASD
-- Flap / Jump: Up or W (depends on binding)
-- Attack: (varies by player; default mapping is configurable)
-- Special: (configurable)
+- Flap / Jump: Up arrow or W (binding may differ)
+- Attack: configurable (default left-side keys like Z/X for player 1)
+- Special: configurable (default right-side keys like X/C for player 1)
 - Pause / Menu: Esc
 
-> Note: exact per-player default key strings are stored in preferences under keys like `bind_p1_<action>`; the settings UI writes and reads those keys.
+Gamepad (Xbox-style) mapping
+- Left stick / D-pad = Move
+- A / Cross = Flap / Jump
+- B / Circle = Attack
+- X / Square = Special
+- Left/Right Trigger = Charge / Hold actions (if supported)
+- View/Start = Menu / Pause
 
-## Gamepad (Xbox-style) mapping
-- Left stick / D-pad: Move
-- A / Cross / primary face button: Flap / Jump
-- B / Circle / secondary face button: Attack
-- X / Square / tertiary face button: Special
-- Triggers: Charge / hold actions where supported
-- Start / Menu: Pause
+Wiimote / special controllers
+- Supports Wiimote via hid4java (see Wiimote-Input page).
+- Wiimote modes: OFF, SIDEWAYS, NUNCHUK
+- Each player has a preference key `wiimote_mode_p{n}` in settings (n = 1..4)
+- Menu navigation and in-game actions depend on the selected mode.
 
-The code uses an Xbox input manager (XInput) and attempts several xinput DLLs on Windows.
+Behavioral details (from code)
+- Directional smoothing & hold detection: `DigitalHoldStabilizer` and `DirectionalSecretCode` utilities implement press/hold behavior and input patterns.
+- Binding persistence: control bindings persist in Preferences under keys like `bind_p{n}_<action>`; resetting or deleting those prefs will clear custom bindings.
+- XInput handling: the Xbox manager tries multiple xinput DLLs to find a working controller on Windows.
 
-## Wiimote (Wii Remote) support
-- The project includes Wiimote support via hid4java and custom mapping code (see Wiimote page).
-- Wiimote supports two modes: SIDEWAYS (classic sideways remote mapping) and NUNCHUK (Wiimote + Nunchuk). You can set each of the up-to-4 player slots to one of these modes or OFF.
-- Menu navigation: depending on mode, menuUp/menuDown/menuLeft/menuRight map to dpad or centered nunchuk stick (see input settings).
-
-## Input behavior details (accurate)
-- Directional hold / stabilization: the code includes a DigitalHoldStabilizer / directional stabilization; adjust deadzones in input settings if movement feels unstable.
-- Per-player bindings: settings are saved under preference keys like `bind_p{n}_{action}` (the UI and settings code read/write these).
-- Wiimote mode preference keys are `wiimote_mode_p1` … `wiimote_mode_p4` (the UI stores the mode names).
-
-## Troubleshooting & tips
-- If controllers aren’t recognized, check OS driver type (XInput vs DirectInput) and re-plug the device.
-- For Wiimote pairing and detection, ensure hid4java drivers are available and game has permission to use HID devices on your OS.
-- To reset bindings: open Settings → Input and reassign the action, or delete the `bind_p*` preference for the slot to clear.
+Tips
+- Use Settings → Input to test and remap if buttons don’t match your controller.
+- If a controller is detected but unresponsive, check OS-level drivers and XInput vs DirectInput compatibility (use Xbox mode where possible).
+- For Wiimote pairing, ensure Bluetooth adapter supports HID and that OS/HID permissions are granted.
 
 Return to [Home](https://github.com/Caleb-Guyer/BirdFight3/wiki/Home)
