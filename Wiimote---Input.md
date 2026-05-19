@@ -1,35 +1,34 @@
 # Wiimote (Wii Remote) / Input
 
-This page documents the project's Wiimote support and how to troubleshoot it. The implementation is in src/main/java/com/example/birdgame3/*. Relevant files: `WiimoteInputManager`, `WiimoteController`, `WiimoteControlMapper`, `WiimoteMappedState`.
+This page documents how Wiimotes are handled and how to troubleshoot them. Implementation files: `WiimoteInputManager`, `WiimoteController`, `WiimoteControlMapper`, `WiimoteMappedState`.
 
-## Supported devices & libraries
-- hid4java (HID access) is used to communicate with Wiimotes.
-- Wiimote vendor ID: 0x057E (Nintendo)
-- Product IDs handled: 0x0306 (old), 0x0330 (MotionPlus)
-- Code supports up to 4 player Wiimote assignments.
+Overview
+- Wiimotes are supported using hid4java (HID).
+- The manager supports up to 4 assigned Wiimotes (one per player slot).
+- Recognized vendor/product: Nintendo vendor 0x057E; product 0x0306 (old), 0x0330 (MotionPlus).
 
-## Modes
-- OFF — Wiimote mode disabled for that player slot
-- SIDEWAYS — Sideways Wiimote mapping (typical NES-style sideways remote)
-- NUNCHUK — Wiimote + Nunchuk mapping
+Modes & configuration
+- OFF — disabled for that player
+- SIDEWAYS — sideways remote mapping (classic)
+- NUNCHUK — Wiimote + Nunchuk mapping (stick & buttons)
+- Change modes via Settings → Input (the UI stores mode strings under `wiimote_mode_p{n}`)
 
-These modes are represented by the enum WiimoteControlMode (SIDEWAYS, NUNCHUK, OFF) and can be toggled in Settings → Input. Mode values are persisted per player under preferences `wiimote_mode_p1` ... `wiimote_mode_p4`.
+Mapping & UX details
+- Menu navigation maps to D-pad or calibrated nunchuk stick depending on mode.
+- The mapper debounces samples, tracks a centered stick position, and treats brief sample losses conservatively to avoid accidental repeated inputs.
+- The code will present status strings like “Waiting for Wiimote”, “Wiimote disconnected”, or “Unable to configure Wiimote”.
 
-## Status & diagnostics
-- The Wiimote manager will report statuses like "Waiting for Wiimote", "Wiimote disconnected", or "Unable to configure Wiimote".
-- If the Wiimote does not appear:
-  - Ensure the device is paired and visible to the OS.
-  - On some platforms, the game requires permission to access USB/HID devices.
-  - Check the game's logs (ThrowableLogSupport / logging output) for "Wiimote HID unavailable" errors — this indicates hid4java/hid services failed to initialize.
+Troubleshooting
+- Wiimote HID unavailable:
+  - Check hid4java initialization errors in logs. The app will set available=false and show an explanatory status.
+  - On Linux/macOS, ensure appropriate Bluetooth pairing and permission (may require sudo or udev rules on Linux).
+- Wiimote disconnected:
+  - Re-pair, re-open in Settings, and check the HID device list.
+- MotionPlus features require a MotionPlus-compatible remote (product 0x0330).
+- If menu navigation is not responsive, try recalibrating by toggling Wiimote mode in Settings to force a re-center.
 
-## How the mapping works (menu navigation)
-- In SIDEWAYS mode, menu directions map to Wiimote D-pad directions (up/down/left/right).
-- In NUNCHUK mode, menu direction may use the nunchuk stick and centered stick calibration; the mapper tracks a stick center to let you press back to recenter.
-- The Wiimote mapper includes debounce and hold detection; sometimes a brief press may be ignored if samples drop — try pressing more firmly or re-center the stick.
-
-## Troubleshooting
-- "Wiimote HID unavailable" — hid services failed. Reboot and re-pair, or try connecting via a different USB Bluetooth adapter.
-- "Wiimote disconnected" — re-open the controller in the settings; unplug and re-pair the remote.
-- MotionPlus-specific features require a MotionPlus-capable remote (product 0x0330).
+Developer note
+- `WiimoteControlMode` enum: OFF, SIDEWAYS, NUNCHUK (in code).
+- The manager scans devices at a fixed interval (approx 1500 ms as implemented in HidServices setup).
 
 Return to [Controls](https://github.com/Caleb-Guyer/BirdFight3/wiki/Controls) and [Home](https://github.com/Caleb-Guyer/BirdFight3/wiki/Home)
