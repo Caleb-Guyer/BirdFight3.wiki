@@ -1,26 +1,32 @@
-# Troubleshooting
+# Troubleshooting — Expanded
 
-Common issues and fixes
+Collect logs
+- The project includes `ThrowableLogSupport` to help capture exceptions. If you report a bug, include:
+  - Platform (OS, version)
+  - Java version (`java -version`)
+  - Steps to reproduce
+  - The most recent logs / any stack traces shown in the launcher or console
 
-## "JAVA_HOME not found" or wrong Java version
-- Install JDK 21+ and set `JAVA_HOME` to the JDK root.
-- Verify with:
-  - `java -version`
-  - `echo $JAVA_HOME` (Unix/macOS) or `echo %JAVA_HOME%` (Windows)
+Common problems & fixes
+- "JAVA_HOME not found" / wrong Java version
+  - Install JDK 21+ and set `JAVA_HOME` to the JDK path.
+  - Verify: `java -version` and `echo $JAVA_HOME` (Unix) or `echo %JAVA_HOME%` (Windows)
 
-## mvnw fails to run (Unix)
-- Make it executable:
+- `./mvnw` fails on Unix
   - `chmod +x ./mvnw`
 
-## Controller not detected
-- Check OS driver (XInput vs DirectInput). Try re-plugging the controller or test with a controller diagnostic app.
+- Controller or Wiimote not detected
+  - Check OS drivers and XInput availability
+  - For Wiimotes: verify hid4java initialization, pairing, and permissions
 
-## WiFi remote not connecting
-- Ensure the remote and host are on the same network and firewall allows communication. Configure mappings in Settings → Input.
+- Packaging errors
+  - Network or Maven Central issues — try again or use an alternative mirror
 
-## Packaging errors / dependencies failing to download
-- Ensure network access and that the Maven wrapper can reach Maven Central (or your configured mirror). Retry if intermittent.
-
-If you hit an error not listed here, please open an issue with steps to reproduce, platform, Java version, and any logs you can gather.
+Reporting a bug
+- Create an issue and include:
+  - Version / commit (if built locally)
+  - Platform & Java version
+  - Brief reproduction steps
+  - Attach logs (from console or ThrowableLogSupport)
 
 Return to [Home](https://github.com/Caleb-Guyer/BirdFight3/wiki/Home)
